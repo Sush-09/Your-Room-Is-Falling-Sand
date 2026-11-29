@@ -29,7 +29,7 @@ canvas {
   cursor: crosshair;
 }
 
-.hud {
+.hud-dock {
   --top: max(1rem, env(safe-area-inset-top));
   --right: max(1rem, env(safe-area-inset-right));
   --bottom: max(1rem, env(safe-area-inset-bottom));
@@ -39,17 +39,30 @@ canvas {
   left: var(--left);
   width: min(23rem, calc(100% - var(--left) - var(--right)));
   max-height: calc(100% - var(--top) - var(--bottom));
+  max-height: calc(100dvh - var(--top) - var(--bottom));
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  pointer-events: none;
+}
+
+.hud,
+.hud-toggle {
+  pointer-events: auto;
+  border: 1px solid #b8cafa36;
+  background: #1c273bed;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 16px 48px #0006, inset 0 1px #ffffff16;
+}
+
+.hud {
   overflow: auto;
   overscroll-behavior: contain;
   display: grid;
   gap: .9rem;
   padding: 1.15rem;
-  border: 1px solid #b8cafa36;
   border-radius: 1.2rem;
-  background: #1c273bd9;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 16px 48px #0006, inset 0 1px #ffffff16;
 }
 
 h1 { margin: 0; font-size: 1.2rem; letter-spacing: -.025em; }
@@ -76,6 +89,8 @@ button {
 .actions button { flex: 1 0 auto; }
 button:hover { background: #ffffff22; }
 button[aria-pressed="true"] { background: #9bbcff2e; border-color: #a6c5ff; }
+.hud-toggle { align-self: flex-start; flex-shrink: 0; padding-inline: .85rem; }
+.hud-toggle:hover { background: #293852; }
 :focus-visible { outline: 2px solid #cadcff; outline-offset: 2px; }
 
 .elements span { width: .55rem; height: .55rem; border-radius: 50%; }
@@ -111,17 +126,12 @@ button[aria-pressed="true"] { background: #9bbcff2e; border-color: #a6c5ff; }
 #background-controls button { margin-top: .45rem; }
 #camera-status:empty { display: none; }
 
-@media (max-width: 36rem) {
+@media (max-width: 36rem), (max-height: 32rem) and (pointer: coarse) {
+  .hud-dock { width: min(18rem, calc(100% - var(--left) - var(--right) - 2rem)); }
   .hud {
-    top: auto;
-    bottom: var(--bottom);
-    max-height: 54%;
-    max-height: 54dvh;
+    max-height: 60vh;
+    max-height: 60dvh;
     gap: .65rem;
     padding: .85rem;
   }
-}
-
-@media (max-height: 32rem) and (orientation: landscape) {
-  .hud { width: min(21rem, 48%); }
 }

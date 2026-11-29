@@ -9,52 +9,57 @@
   <body>
     <video id="webcam" autoplay muted playsinline hidden aria-hidden="true"></video>
     <canvas id="simulation" aria-label="Falling sand drawing area"></canvas>
-    <section class="hud" aria-label="Simulation controls">
-      <header>
-        <h1>Your Room Is Falling Sand</h1>
-        <p>Drag on the canvas to draw.</p>
-      </header>
-      <div id="elements" class="elements" role="group" aria-label="Element">
-        <button type="button" data-cell="1" aria-pressed="true"><span class="sand"></span>Sand</button>
-        <button type="button" data-cell="2" aria-pressed="false"><span class="water"></span>Water</button>
-        <button type="button" data-cell="3" aria-pressed="false"><span class="fire"></span>Fire</button>
-        <button type="button" data-cell="4" aria-pressed="false"><span class="wall"></span>Wall</button>
-      </div>
-      <label class="brush">
-        Brush size <output id="brush-value" for="brush-size">5</output>
-        <input id="brush-size" type="range" min="1" max="24" value="5" />
-      </label>
-      <div class="actions">
-        <button id="pause" type="button">Pause</button>
-        <button id="gravity" type="button" aria-pressed="false">Flip gravity</button>
-        <button id="clear" type="button">Clear</button>
-      </div>
-      <div class="camera-controls">
-        <label for="camera-mode">Camera collision</label>
-        <select id="camera-mode">
-          <option value="off">No camera</option>
-          <option value="ai">AI silhouette</option>
-          <option value="dark">Dark threshold</option>
-          <option value="bright">Bright threshold</option>
-        </select>
-        <label id="camera-facing-controls" hidden>
-          Camera
-          <select id="camera-facing">
-            <option value="user">Front</option>
-            <option value="environment">Rear</option>
-          </select>
-        </label>
-        <label class="brush" id="threshold-controls" hidden>
-          Brightness threshold <output id="threshold-value" for="threshold">80</output>
-          <input id="threshold" type="range" min="0" max="255" value="80" />
-        </label>
-        <div id="background-controls" hidden>
-          <p>For held objects, step out of frame before capturing the background.</p>
-          <button id="capture-background" type="button">Capture background</button>
+    <div class="hud-dock">
+      <button id="hud-toggle" class="hud-toggle" type="button" aria-controls="simulation-controls" aria-expanded="false" hidden>
+        Controls
+      </button>
+      <section id="simulation-controls" class="hud" aria-label="Simulation controls">
+        <header>
+          <h1>Your Room Is Falling Sand</h1>
+          <p>Drag on the canvas to draw.</p>
+        </header>
+        <div id="elements" class="elements" role="group" aria-label="Element">
+          <button type="button" data-cell="1" aria-pressed="true"><span class="sand"></span>Sand</button>
+          <button type="button" data-cell="2" aria-pressed="false"><span class="water"></span>Water</button>
+          <button type="button" data-cell="3" aria-pressed="false"><span class="fire"></span>Fire</button>
+          <button type="button" data-cell="4" aria-pressed="false"><span class="wall"></span>Wall</button>
         </div>
-        <p id="camera-status" role="status"></p>
-      </div>
-    </section>
+        <label class="brush">
+          Brush size <output id="brush-value" for="brush-size">5</output>
+          <input id="brush-size" type="range" min="1" max="24" value="5" />
+        </label>
+        <div class="actions">
+          <button id="pause" type="button">Pause</button>
+          <button id="gravity" type="button" aria-pressed="false">Flip gravity</button>
+          <button id="clear" type="button">Clear</button>
+        </div>
+        <div class="camera-controls">
+          <label for="camera-mode">Camera collision</label>
+          <select id="camera-mode">
+            <option value="off">No camera</option>
+            <option value="ai">AI silhouette</option>
+            <option value="dark">Dark threshold</option>
+            <option value="bright">Bright threshold</option>
+          </select>
+          <label id="camera-facing-controls" hidden>
+            Camera
+            <select id="camera-facing">
+              <option value="user">Front</option>
+              <option value="environment">Rear</option>
+            </select>
+          </label>
+          <label class="brush" id="threshold-controls" hidden>
+            Brightness threshold <output id="threshold-value" for="threshold">80</output>
+            <input id="threshold" type="range" min="0" max="255" value="80" />
+          </label>
+          <div id="background-controls" hidden>
+            <p>For held objects, step out of frame before capturing the background.</p>
+            <button id="capture-background" type="button">Capture background</button>
+          </div>
+          <p id="camera-status" role="status"></p>
+        </div>
+      </section>
+    </div>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

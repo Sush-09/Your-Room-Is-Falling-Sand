@@ -12,6 +12,30 @@ const pause = document.querySelector<HTMLButtonElement>('#pause')!
 const gravity = document.querySelector<HTMLButtonElement>('#gravity')!
 const clear = document.querySelector<HTMLButtonElement>('#clear')!
 const elements = document.querySelectorAll<HTMLButtonElement>('#elements button')
+const hud = document.querySelector<HTMLElement>('#simulation-controls')!
+const hudToggle = document.querySelector<HTMLButtonElement>('#hud-toggle')!
+const compactHud = window.matchMedia('(max-width: 36rem), (max-height: 32rem) and (pointer: coarse)')
+
+function setHudExpanded(expanded: boolean): void {
+  hud.hidden = !expanded
+  hudToggle.setAttribute('aria-expanded', String(expanded))
+  hudToggle.textContent = expanded ? 'Hide controls' : 'Controls'
+}
+
+function updateHudLayout(): void {
+  hudToggle.hidden = !compactHud.matches
+  if (compactHud.matches && hud.contains(document.activeElement)) hudToggle.focus()
+  setHudExpanded(!compactHud.matches)
+}
+
+hudToggle.addEventListener('click', () => setHudExpanded(hud.hidden))
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !compactHud.matches || hud.hidden || event.defaultPrevented) return
+  setHudExpanded(false)
+  hudToggle.focus()
+})
+compactHud.addEventListener('change', updateHudLayout)
+updateHudLayout()
 
 let selected = Cell.SAND
 let paused = false
