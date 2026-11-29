@@ -149,3 +149,62 @@ describe('fire and gravity', () => {
     expect(at(grid, 0, 0)).toBe(Cell.FIRE)
   })
 })
+
+describe('AR walls', () => {
+  it('blocks sand and water and clears only the camera collision layer', () => {
+    const grid = new Grid(3, 4, () => 0)
+    const mask = new Uint8Array(grid.cells.length)
+    mask.fill(Cell.AR_WALL, 6, 9)
+    grid.set(0, 2, Cell.WALL)
+    grid.set(1, 1, Cell.SAND)
+    grid.set(2, 1, Cell.WATER)
+    grid.setARMask(mask)
+    grid.step()
+    expect(grid.cellAt(6)).toBe(Cell.WALL)
+    expect(grid.cellAt(7)).toBe(Cell.AR_WALL)
+    expect(at(grid, 1, 1)).toBe(Cell.SAND)
+    expect(at(grid, 2, 1)).toBe(Cell.WATER)
+
+    grid.setARMask(null)
+    grid.step()
+    expect(grid.cellAt(6)).toBe(Cell.WALL)
+    expect(at(grid, 1, 2)).toBe(Cell.SAND)
+    expect(at(grid, 2, 2)).toBe(Cell.WATER)
+  })
+
+  it.each([Cell.SAND, Cell.WATER])('lifts newly covered material %i to the surface without losing it', material => {
+    const grid = new Grid(3, 5, () => 0)
+    const mask = new Uint8Array(grid.cells.length)
+    grid.set(1, 3, material)
+    mask[7] = mask[10] = Cell.AR_WALL
+    grid.setARMask(mask)
+    grid.step()
+    expect(at(grid, 1, 1)).toBe(material)
+    expect(grid.cellAt(10)).toBe(Cell.AR_WALL)
+    expect(count(grid, material)).toBe(1)
+  })
+
+  it('preserves a trapped particle until the camera barrier moves away', () => {
+    const grid = new Grid(1, 4)
+    grid.set(0, 0, Cell.WALL)
+    grid.set(0, 2, Cell.SAND)
+    grid.setARMask(Uint8Array.of(0, Cell.AR_WALL, Cell.AR_WALL, 0))
+    grid.step()
+    expect(at(grid, 0, 2)).toBe(Cell.SAND)
+    grid.setARMask(null)
+    grid.step()
+    expect(at(grid, 0, 3)).toBe(Cell.SAND)
+  })
+
+  it('lifts against flipped gravity and leaves camera walls active after clear', () => {
+    const grid = new Grid(1, 4)
+    grid.set(0, 1, Cell.SAND)
+    grid.setARMask(Uint8Array.of(0, Cell.AR_WALL, 0, 0))
+    grid.flipGravity()
+    grid.step()
+    expect(at(grid, 0, 2)).toBe(Cell.SAND)
+    grid.clear()
+    expect(grid.cellAt(1)).toBe(Cell.AR_WALL)
+    expect(count(grid, Cell.SAND)).toBe(0)
+  })
+})

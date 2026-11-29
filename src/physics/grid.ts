@@ -4,12 +4,14 @@ export enum Cell {
   WATER,
   FIRE,
   WALL,
+  AR_WALL,
 }
 
 const FIRE_LIFETIME = 30
 
 export class Grid {
   readonly cells: Uint8Array
+  private readonly arWalls: Uint8Array
   private readonly fireAge: Uint8Array
   private readonly moved: Uint8Array
   private gravity = 1
@@ -23,6 +25,7 @@ export class Grid {
       throw new RangeError('Grid dimensions must be positive integers')
     }
     this.cells = new Uint8Array(width * height)
+    this.arWalls = new Uint8Array(this.cells.length)
     this.fireAge = new Uint8Array(this.cells.length)
     this.moved = new Uint8Array(this.cells.length)
   }
@@ -43,8 +46,22 @@ export class Grid {
     if (!Number.isInteger(x) || !Number.isInteger(y) ||
         x < 0 || x >= this.width || y < 0 || y >= this.height) return
     const index = y * this.width + x
+    if (cell === Cell.AR_WALL || (this.arWalls[index] && cell !== Cell.WALL && cell !== Cell.EMPTY)) return
     this.cells[index] = cell
     this.fireAge[index] = 0
+  }
+
+  cellAt(index: number): Cell {
+    return this.cells[index] === Cell.WALL ? Cell.WALL : this.arWalls[index] || this.cells[index]
+  }
+
+  setARMask(mask: Uint8Array | null): void {
+    if (!mask) {
+      this.arWalls.fill(0)
+      return
+    }
+    if (mask.length !== this.cells.length) throw new RangeError('Camera mask must match the grid')
+    this.arWalls.set(mask)
   }
 
   clear(): void {
@@ -69,6 +86,11 @@ export class Grid {
           continue
         }
 
+        if (this.arWalls[index]) {
+          this.lift(index, x, y)
+          continue
+        }
+
         const nextY = y + (cell === Cell.FIRE ? -this.gravity : this.gravity)
         if (this.move(index, x, nextY)) continue
 
@@ -82,10 +104,21 @@ export class Grid {
     }
   }
 
+  private lift(from: number, x: number, y: number): void {
+    // Search a short distance toward the surface without crossing painted matter.
+    for (let distance = 1; distance <= 6; distance++) {
+      const targetY = y - distance * this.gravity
+      if (targetY < 0 || targetY >= this.height) break
+      if (this.move(from, x, targetY)) return
+      if (this.cells[targetY * this.width + x] !== Cell.EMPTY) break
+    }
+    this.move(from, x - 1, y - this.gravity) || this.move(from, x + 1, y - this.gravity)
+  }
+
   private move(from: number, x: number, y: number): boolean {
     if (x < 0 || x >= this.width || y < 0 || y >= this.height) return false
     const to = y * this.width + x
-    if (this.cells[to] !== Cell.EMPTY) return false
+    if (this.cells[to] !== Cell.EMPTY || this.arWalls[to]) return false
     this.cells[to] = this.cells[from]
     this.cells[from] = Cell.EMPTY
     this.fireAge[to] = this.fireAge[from]

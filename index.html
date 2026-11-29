@@ -7,6 +7,7 @@
     <title>Your Room Is Falling Sand</title>
   </head>
   <body>
+    <video id="webcam" autoplay muted playsinline hidden aria-hidden="true"></video>
     <canvas id="simulation" aria-label="Falling sand drawing area"></canvas>
     <section class="hud" aria-label="Simulation controls">
       <header>
@@ -27,6 +28,24 @@
         <button id="pause" type="button">Pause</button>
         <button id="gravity" type="button" aria-pressed="false">Flip gravity</button>
         <button id="clear" type="button">Clear</button>
+      </div>
+      <div class="camera-controls">
+        <label for="camera-mode">Camera collision</label>
+        <select id="camera-mode">
+          <option value="off">No camera</option>
+          <option value="ai">AI silhouette</option>
+          <option value="dark">Dark threshold</option>
+          <option value="bright">Bright threshold</option>
+        </select>
+        <label class="brush" id="threshold-controls" hidden>
+          Brightness threshold <output id="threshold-value" for="threshold">80</output>
+          <input id="threshold" type="range" min="0" max="255" value="80" />
+        </label>
+        <div id="background-controls" hidden>
+          <p>For held objects, step out of frame before capturing the background.</p>
+          <button id="capture-background" type="button">Capture background</button>
+        </div>
+        <p id="camera-status" role="status"></p>
       </div>
     </section>
     <script type="module" src="/src/main.ts"></script>

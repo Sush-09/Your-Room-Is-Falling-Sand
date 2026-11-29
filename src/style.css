@@ -6,13 +6,23 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; overflow: hidden; }
 
-canvas {
+canvas, #webcam {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+#webcam {
+  object-fit: cover;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+canvas {
   image-rendering: pixelated;
   touch-action: none;
   cursor: crosshair;
@@ -70,3 +80,24 @@ button[aria-pressed="true"] { background: #9bbcff2e; border-color: #a6c5ff; }
 .brush { display: grid; grid-template-columns: 1fr auto; gap: .35rem; font-size: .875rem; }
 .brush output { color: #b9c6dc; font-variant-numeric: tabular-nums; }
 .brush input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: #a6c5ff; }
+
+.camera-controls {
+  display: grid;
+  gap: .55rem;
+  padding-top: .8rem;
+  border-top: 1px solid #ffffff26;
+  font-size: .875rem;
+}
+
+.camera-controls select {
+  min-height: 2.75rem;
+  padding: .35rem .55rem;
+  border: 1px solid #ffffff26;
+  border-radius: .55rem;
+  background: #222f45;
+  color: inherit;
+  font: inherit;
+}
+
+#background-controls button { margin-top: .45rem; }
+#camera-status:empty { display: none; }

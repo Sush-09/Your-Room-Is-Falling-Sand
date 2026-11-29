@@ -1,5 +1,6 @@
 import { Cell, Grid } from './physics/grid'
 import { CanvasRenderer } from './render/canvas'
+import { Webcam, type CameraMode } from './vision/webcam'
 import './style.css'
 
 const grid = new Grid()
@@ -15,6 +16,47 @@ const elements = document.querySelectorAll<HTMLButtonElement>('#elements button'
 let selected = Cell.SAND
 let paused = false
 let dirty = true
+
+const cameraMode = document.querySelector<HTMLSelectElement>('#camera-mode')!
+const cameraStatus = document.querySelector<HTMLParagraphElement>('#camera-status')!
+const threshold = document.querySelector<HTMLInputElement>('#threshold')!
+const thresholdValue = document.querySelector<HTMLOutputElement>('#threshold-value')!
+const thresholdControls = document.querySelector<HTMLLabelElement>('#threshold-controls')!
+const backgroundControls = document.querySelector<HTMLDivElement>('#background-controls')!
+const captureBackground = document.querySelector<HTMLButtonElement>('#capture-background')!
+const webcam = new Webcam(
+  document.querySelector<HTMLVideoElement>('#webcam')!,
+  grid.width,
+  grid.height,
+  mask => {
+    grid.setARMask(mask)
+    dirty = true
+  },
+  (status, mode) => {
+    cameraMode.value = mode
+    cameraStatus.textContent = status
+    thresholdControls.hidden = mode !== 'dark' && mode !== 'bright'
+    if (mode === 'dark' || mode === 'bright') {
+      threshold.value = String(webcam.thresholds[mode])
+      thresholdValue.value = threshold.value
+    }
+    backgroundControls.hidden = mode !== 'ai' || status !== 'AI silhouette active'
+  },
+)
+
+cameraMode.value = 'off'
+cameraMode.addEventListener('change', () => { void webcam.select(cameraMode.value as CameraMode) })
+threshold.addEventListener('input', () => {
+  const mode = cameraMode.value
+  if (mode !== 'dark' && mode !== 'bright') return
+  webcam.thresholds[mode] = threshold.valueAsNumber
+  thresholdValue.value = threshold.value
+  webcam.invalidate()
+})
+captureBackground.addEventListener('click', () => {
+  cameraStatus.textContent = webcam.captureBackground() ? 'Background captured' : 'Camera frame unavailable. Try again.'
+})
+window.addEventListener('pagehide', () => { void webcam.select('off') })
 
 for (const button of elements) {
   button.addEventListener('click', () => {
@@ -94,6 +136,7 @@ let previousTime: number | undefined
 let elapsed = 0
 
 function frame(time: number): void {
+  webcam.update(time)
   elapsed = paused ? 0 : Math.min(elapsed + time - (previousTime ?? time), tick * 4)
   previousTime = time
   let stepped = false
