@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0c1119" />
     <title>Your Room Is Falling Sand</title>
   </head>
@@ -37,6 +37,13 @@
           <option value="dark">Dark threshold</option>
           <option value="bright">Bright threshold</option>
         </select>
+        <label id="camera-facing-controls" hidden>
+          Camera
+          <select id="camera-facing">
+            <option value="user">Front</option>
+            <option value="environment">Rear</option>
+          </select>
+        </label>
         <label class="brush" id="threshold-controls" hidden>
           Brightness threshold <output id="threshold-value" for="threshold">80</output>
           <input id="threshold" type="range" min="0" max="255" value="80" />
@@ -48,6 +55,6 @@
         <p id="camera-status" role="status"></p>
       </div>
     </section>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

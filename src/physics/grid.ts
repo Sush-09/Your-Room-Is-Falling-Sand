@@ -69,7 +69,8 @@ export class Grid {
     this.fireAge.fill(0)
   }
 
-  step(): void {
+  step(): boolean {
+    let changed = false
     this.moved.fill(0)
     for (let row = 0; row < this.height; row++) {
       const y = this.gravity === 1 ? this.height - 1 - row : row
@@ -80,39 +81,46 @@ export class Grid {
         const cell = this.cells[index]
         if (cell === Cell.EMPTY || cell === Cell.WALL || this.moved[index]) continue
 
-        if (cell === Cell.FIRE && ++this.fireAge[index] >= FIRE_LIFETIME) {
-          this.cells[index] = Cell.EMPTY
-          this.fireAge[index] = 0
-          continue
+        if (cell === Cell.FIRE) {
+          changed = true
+          if (++this.fireAge[index] >= FIRE_LIFETIME) {
+            this.cells[index] = Cell.EMPTY
+            this.fireAge[index] = 0
+            continue
+          }
         }
 
         if (this.arWalls[index]) {
-          this.lift(index, x, y)
+          if (this.lift(index, x, y)) changed = true
           continue
         }
 
         const nextY = y + (cell === Cell.FIRE ? -this.gravity : this.gravity)
-        if (this.move(index, x, nextY)) continue
+        if (this.move(index, x, nextY)) {
+          changed = true
+          continue
+        }
 
         const side = this.random() < 0.5 ? -1 : 1
         if (cell === Cell.WATER) {
-          this.move(index, x + side, y) || this.move(index, x - side, y)
+          if (this.move(index, x + side, y) || this.move(index, x - side, y)) changed = true
         } else {
-          this.move(index, x + side, nextY) || this.move(index, x - side, nextY)
+          if (this.move(index, x + side, nextY) || this.move(index, x - side, nextY)) changed = true
         }
       }
     }
+    return changed
   }
 
-  private lift(from: number, x: number, y: number): void {
+  private lift(from: number, x: number, y: number): boolean {
     // Search a short distance toward the surface without crossing painted matter.
     for (let distance = 1; distance <= 6; distance++) {
       const targetY = y - distance * this.gravity
       if (targetY < 0 || targetY >= this.height) break
-      if (this.move(from, x, targetY)) return
+      if (this.move(from, x, targetY)) return true
       if (this.cells[targetY * this.width + x] !== Cell.EMPTY) break
     }
-    this.move(from, x - 1, y - this.gravity) || this.move(from, x + 1, y - this.gravity)
+    return this.move(from, x - 1, y - this.gravity) || this.move(from, x + 1, y - this.gravity)
   }
 
   private move(from: number, x: number, y: number): boolean {

@@ -1,6 +1,6 @@
 import { Cell, Grid } from './physics/grid'
 import { CanvasRenderer } from './render/canvas'
-import { Webcam, type CameraMode } from './vision/webcam'
+import { Webcam, type CameraFacing, type CameraMode } from './vision/webcam'
 import './style.css'
 
 const grid = new Grid()
@@ -16,8 +16,11 @@ const elements = document.querySelectorAll<HTMLButtonElement>('#elements button'
 let selected = Cell.SAND
 let paused = false
 let dirty = true
+let needsPhysics = false
 
 const cameraMode = document.querySelector<HTMLSelectElement>('#camera-mode')!
+const cameraFacing = document.querySelector<HTMLSelectElement>('#camera-facing')!
+const cameraFacingControls = document.querySelector<HTMLLabelElement>('#camera-facing-controls')!
 const cameraStatus = document.querySelector<HTMLParagraphElement>('#camera-status')!
 const threshold = document.querySelector<HTMLInputElement>('#threshold')!
 const thresholdValue = document.querySelector<HTMLOutputElement>('#threshold-value')!
@@ -31,21 +34,27 @@ const webcam = new Webcam(
   mask => {
     grid.setARMask(mask)
     dirty = true
+    needsPhysics = true
   },
   (status, mode) => {
     cameraMode.value = mode
+    cameraFacing.value = webcam.facingMode
+    cameraFacingControls.hidden = mode === 'off'
     cameraStatus.textContent = status
     thresholdControls.hidden = mode !== 'dark' && mode !== 'bright'
     if (mode === 'dark' || mode === 'bright') {
       threshold.value = String(webcam.thresholds[mode])
       thresholdValue.value = threshold.value
     }
-    backgroundControls.hidden = mode !== 'ai' || status !== 'AI silhouette active'
+    backgroundControls.hidden = mode !== 'ai' || !status.endsWith('AI silhouette active')
   },
 )
 
 cameraMode.value = 'off'
 cameraMode.addEventListener('change', () => { void webcam.select(cameraMode.value as CameraMode) })
+cameraFacing.addEventListener('change', () => {
+  void webcam.select(cameraMode.value as CameraMode, cameraFacing.value as CameraFacing)
+})
 threshold.addEventListener('input', () => {
   const mode = cameraMode.value
   if (mode !== 'dark' && mode !== 'bright') return
@@ -72,10 +81,12 @@ pause.addEventListener('click', () => {
 })
 gravity.addEventListener('click', () => {
   grid.flipGravity()
+  needsPhysics = true
   gravity.setAttribute('aria-pressed', String(grid.gravityFlipped))
 })
 clear.addEventListener('click', () => {
   grid.clear()
+  needsPhysics = false
   dirty = true
 })
 
@@ -104,6 +115,7 @@ function stamp({ x, y }: Point): void {
     }
   }
   dirty = true
+  needsPhysics = true
 }
 
 canvas.addEventListener('pointerdown', event => {
@@ -137,12 +149,12 @@ let elapsed = 0
 
 function frame(time: number): void {
   webcam.update(time)
-  elapsed = paused ? 0 : Math.min(elapsed + time - (previousTime ?? time), tick * 4)
+  elapsed = paused || !needsPhysics ? 0 : Math.min(elapsed + time - (previousTime ?? time), tick * 2)
   previousTime = time
   let stepped = false
-  while (elapsed >= tick) {
+  while (elapsed >= tick && needsPhysics) {
     for (const current of strokes.values()) stamp(current)
-    grid.step()
+    needsPhysics = grid.step() || strokes.size > 0
     elapsed -= tick
     stepped = true
   }

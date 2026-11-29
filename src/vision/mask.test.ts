@@ -13,8 +13,10 @@ describe('camera masks', () => {
   it('mirrors and thresholds the person confidence inside the same center crop', () => {
     const mask = new Uint8Array(4)
     const confidence = Float32Array.of(1, 0.49, 0.5, 0, 0, 0.8, 0.1, 1)
-    silhouetteMask(confidence, 4, 2, mask, 2, coverCrop(1, 1, 0.5))
+    silhouetteMask(confidence, 4, 2, mask, 2, coverCrop(1, 1, 0.5), true)
     expect([...mask]).toEqual([wall, 0, 0, wall])
+    silhouetteMask(confidence, 4, 2, mask, 2, coverCrop(1, 1, 0.5), false)
+    expect([...mask]).toEqual([0, wall, wall, 0])
   })
 
   it('makes dark and bright pixels solid with inclusive cutoffs', () => {

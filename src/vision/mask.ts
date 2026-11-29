@@ -18,12 +18,14 @@ export function silhouetteMask(
   mask: Uint8Array,
   width: number,
   crop: ReturnType<typeof coverCrop>,
+  mirrored: boolean,
 ): void {
   const height = mask.length / width
   for (let y = 0; y < height; y++) {
     const sourceY = Math.floor((crop.y + (y + 0.5) * crop.height / height) * confidenceHeight)
     for (let x = 0; x < width; x++) {
-      const sourceX = Math.floor((crop.x + (width - x - 0.5) * crop.width / width) * confidenceWidth)
+      const sampleX = mirrored ? width - x - 0.5 : x + 0.5
+      const sourceX = Math.floor((crop.x + sampleX * crop.width / width) * confidenceWidth)
       mask[y * width + x] = confidence[sourceY * confidenceWidth + sourceX] >= 0.5 ? Cell.AR_WALL : 0
     }
   }
