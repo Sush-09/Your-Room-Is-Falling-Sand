@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c1119" />
+    <title>Your Room Is Falling Sand</title>
+  </head>
+  <body>
+    <canvas id="simulation" aria-label="Falling sand drawing area"></canvas>
+    <section class="hud" aria-label="Simulation controls">
+      <header>
+        <h1>Your Room Is Falling Sand</h1>
+        <p>Drag on the canvas to draw.</p>
+      </header>
+      <div id="elements" class="elements" role="group" aria-label="Element">
+        <button type="button" data-cell="1" aria-pressed="true"><span class="sand"></span>Sand</button>
+        <button type="button" data-cell="2" aria-pressed="false"><span class="water"></span>Water</button>
+        <button type="button" data-cell="3" aria-pressed="false"><span class="fire"></span>Fire</button>
+        <button type="button" data-cell="4" aria-pressed="false"><span class="wall"></span>Wall</button>
+      </div>
+      <label class="brush">
+        Brush size <output id="brush-value" for="brush-size">5</output>
+        <input id="brush-size" type="range" min="1" max="24" value="5" />
+      </label>
+      <div class="actions">
+        <button id="pause" type="button">Pause</button>
+        <button id="gravity" type="button" aria-pressed="false">Flip gravity</button>
+        <button id="clear" type="button">Clear</button>
+      </div>
+    </section>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

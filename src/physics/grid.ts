@@ -1,0 +1,96 @@
+export enum Cell {
+  EMPTY,
+  SAND,
+  WATER,
+  FIRE,
+  WALL,
+}
+
+const FIRE_LIFETIME = 30
+
+export class Grid {
+  readonly cells: Uint8Array
+  private readonly fireAge: Uint8Array
+  private readonly moved: Uint8Array
+  private gravity = 1
+
+  constructor(
+    readonly width = 320,
+    readonly height = 180,
+    private readonly random = Math.random,
+  ) {
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
+      throw new RangeError('Grid dimensions must be positive integers')
+    }
+    this.cells = new Uint8Array(width * height)
+    this.fireAge = new Uint8Array(this.cells.length)
+    this.moved = new Uint8Array(this.cells.length)
+  }
+
+  get gravityFlipped(): boolean {
+    return this.gravity === -1
+  }
+
+  fireIntensity(index: number): number {
+    return Math.min(1, (FIRE_LIFETIME - this.fireAge[index]) / 10)
+  }
+
+  flipGravity(): void {
+    this.gravity *= -1
+  }
+
+  set(x: number, y: number, cell: Cell): void {
+    if (!Number.isInteger(x) || !Number.isInteger(y) ||
+        x < 0 || x >= this.width || y < 0 || y >= this.height) return
+    const index = y * this.width + x
+    this.cells[index] = cell
+    this.fireAge[index] = 0
+  }
+
+  clear(): void {
+    this.cells.fill(Cell.EMPTY)
+    this.fireAge.fill(0)
+  }
+
+  step(): void {
+    this.moved.fill(0)
+    for (let row = 0; row < this.height; row++) {
+      const y = this.gravity === 1 ? this.height - 1 - row : row
+      const leftToRight = this.random() < 0.5
+      for (let column = 0; column < this.width; column++) {
+        const x = leftToRight ? column : this.width - 1 - column
+        const index = y * this.width + x
+        const cell = this.cells[index]
+        if (cell === Cell.EMPTY || cell === Cell.WALL || this.moved[index]) continue
+
+        if (cell === Cell.FIRE && ++this.fireAge[index] >= FIRE_LIFETIME) {
+          this.cells[index] = Cell.EMPTY
+          this.fireAge[index] = 0
+          continue
+        }
+
+        const nextY = y + (cell === Cell.FIRE ? -this.gravity : this.gravity)
+        if (this.move(index, x, nextY)) continue
+
+        const side = this.random() < 0.5 ? -1 : 1
+        if (cell === Cell.WATER) {
+          this.move(index, x + side, y) || this.move(index, x - side, y)
+        } else {
+          this.move(index, x + side, nextY) || this.move(index, x - side, nextY)
+        }
+      }
+    }
+  }
+
+  private move(from: number, x: number, y: number): boolean {
+    if (x < 0 || x >= this.width || y < 0 || y >= this.height) return false
+    const to = y * this.width + x
+    if (this.cells[to] !== Cell.EMPTY) return false
+    this.cells[to] = this.cells[from]
+    this.cells[from] = Cell.EMPTY
+    this.fireAge[to] = this.fireAge[from]
+    this.fireAge[from] = 0
+    this.moved[to] = 1
+    return true
+  }
+}
